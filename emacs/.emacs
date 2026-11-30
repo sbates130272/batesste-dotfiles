@@ -16,6 +16,7 @@
 (setq-default show-trailing-whitespace t)
 
 ;; Auto-fill only in prose modes, not in code.
+(setq-default fill-column 80)
 (dolist (hook '(text-mode-hook
                 org-mode-hook
                 markdown-mode-hook))
