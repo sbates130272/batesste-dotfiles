@@ -19,10 +19,22 @@
 
 export ANTHROPIC_BASE_URL="https://llm-api.amd.com/Anthropic"
 
-export ANTHROPIC_MODEL="Claude-Opus-5"
-export ANTHROPIC_DEFAULT_OPUS_MODEL="Claude-Opus-5"
-export ANTHROPIC_DEFAULT_SONNET_MODEL="Claude-Sonnet-4.6"
-export ANTHROPIC_DEFAULT_HAIKU_MODEL="Claude-Haiku-4.5"
+# Model selection. install.sh's generate_vscode_settings() sources this file,
+# so these are the only copy of the model names.
+#
+# Pin each alias to a canonical Anthropic ID rather than the gateway's display
+# name ("Claude-Opus-5.5"): the gateway accepts both, but Claude Code only
+# enables effort levels, adaptive thinking and the 1M window for IDs it
+# recognises. Check what the gateway serves with GET $ANTHROPIC_BASE_URL/v1/models.
+#
+# ANTHROPIC_MODEL is deliberately not set: it outranks the "model" setting, so
+# a /model choice would be discarded at every launch. ANTHROPIC_DEFAULT_MODEL
+# only supplies the default when nothing has been chosen.
+export ANTHROPIC_DEFAULT_MODEL="opus"
+export ANTHROPIC_DEFAULT_FABLE_MODEL="claude-fable-5-2"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="claude-opus-5-5"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="claude-sonnet-5-5"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="claude-haiku-5-5"
 
 export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1"
 export CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS="1"

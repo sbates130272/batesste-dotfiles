@@ -42,7 +42,7 @@ When renaming, update `workflow_run: workflows:` entries in any downstream files
 ## Runner pinning
 
 - Never use `ubuntu-latest`. Pin to `ubuntu-24.04` to prevent silent runner migrations.
-- Keep action versions current: `actions/checkout@v5`, `actions/upload-artifact@v6`, `actions/download-artifact@v7`. Check for Node.js deprecation warnings after any upgrade cycle.
+- Keep action versions current. Do not trust a version list written here: look up each action's latest major with `gh api repos/actions/<name>/releases/latest --jq .tag_name` (as of 2026-12: `checkout@v7`, `upload-artifact@v7`, `download-artifact@v8`). Check for Node.js deprecation warnings after any upgrade cycle.
 
 ## Trigger review
 
