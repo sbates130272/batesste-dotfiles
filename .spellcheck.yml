@@ -15,5 +15,6 @@ matrix:
             - code
             - pre
     sources:
-      - "**/*.md"
+      # alola-storage.md is git-crypt ciphertext in CI checkouts.
+      - "**/*.md|!claude/.claude/commands/alola-storage.md"
     default_encoding: utf-8
