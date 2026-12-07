@@ -168,10 +168,10 @@ Adding a new `_<SCOPE>` token beyond `_ROCM` also requires a matching block in t
 
 ```bash
 gh-token-check                            # show days until expiry for all registered tokens
-gh-as SBATES130272_ROCM repo list ROCm    # run any gh command with a named alternate token
+GH_TOKEN="$GH_TOKEN_STEBATES_AMDENG" gh repo list ROCm   # run one gh command as another account
 ```
 
-`gh-token-check` warns at 14 days and flags expired tokens. Both functions are defined in `bash/.bashrc` and available in any interactive shell once `~/.config/gh/tokens.env` has been generated.
+`gh-token-check` warns at 14 days and flags expired tokens. It is defined in `bash/.bashrc` and available in any interactive shell once `~/.config/gh/tokens.env` has been generated.
 
 ## Notes
 

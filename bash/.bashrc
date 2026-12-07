@@ -171,29 +171,6 @@ gh-token-check() {
   [[ $found -eq 0 ]] && echo "No expiry dates registered. Add GH_TOKEN_<NAME>_EXPIRES=YYYY-MM-DD to secrets/.secrets.env."
 }
 
-# Run a gh command using a named alternate token.
-# Usage: gh-as SBATES130272_ROCM repo list ROCm --limit 5
-gh-as() {
-  if [[ $# -lt 2 ]]; then
-    echo "Usage: gh-as <TOKEN_NAME> <gh args...>" >&2
-    return 1
-  fi
-  local var="GH_TOKEN_${1}"
-  local token="${!var:-}"
-  if [[ -z "$token" ]]; then
-    echo "gh-as: token \$${var} is not set (run install.sh after adding it to secrets)" >&2
-    return 1
-  fi
-  shift
-  GITHUB_TOKEN="$token" gh "$@"
-}
-
-# Run a git command using the ROCm-scoped PAT.
-# Usage: rocm-git clone https://github.com/ROCm/rocm-systems.git
-rocm-git() {
-  GITHUB_TOKEN="${GH_TOKEN_SBATES130272_ROCM}" git "$@"
-}
-
 export EDITOR=emacs
 if [ -f "$HOME/.config/huggingface-env.sh" ]; then
   . "$HOME/.config/huggingface-env.sh"

@@ -17,11 +17,11 @@ Merge the open PR associated with the current branch if all checks have passed, 
    If any check failed, stop and report which checks failed.
    If there are merge conflicts, stop and report that the branch has conflicts with the base.
 
-5. If all checks pass and the branch is mergeable, before merging ensure the active `gh` account is
-   the classic `sbates130272` token (hosts.yml), not the fine-grained PAT via `GITHUB_TOKEN`. The
-   fine-grained PAT is an Enterprise Managed User token and will fail with "Unauthorized: EMU cannot
-   access this content" when attempting a merge on personal repos. Switch if needed:
-   `gh auth switch -u sbates130272`
+5. If all checks pass and the branch is mergeable, confirm who `gh` is acting as: `gh auth status --active`.
+   It must be `sbates130272` for personal repos; with `GITHUB_TOKEN` set this is already the case.
+   Do not use `gh auth switch` — it has no effect while `GITHUB_TOKEN` is set. If the repo belongs
+   to an AMD or ROCm org that the personal account cannot merge into, prefix the command with
+   `GH_TOKEN="$GH_TOKEN_STEBATES_AMDENG"` instead.
    Then merge using a merge commit and delete the branch:
    `gh pr merge <number> --merge --delete-branch`
 

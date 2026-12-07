@@ -41,8 +41,10 @@ Three tokens are in play; pick the right one for the operation:
 | `sbates130272` (hosts.yml) | `GH_TOKEN_SBATES130272` | Classic PAT | Full personal GitHub — org admin, enterprise, GPG keys, etc. |
 | `stebates_amdeng` (hosts.yml) | `GH_TOKEN_STEBATES_AMDENG` | Classic PAT | AMD org — `repo` + `read:org` only |
 
-- `gh` automatically uses `GITHUB_TOKEN` when set — prefer this for day-to-day PR/check work
-- Switch to a named account only when the fine-grained PAT lacks the required scope: `gh auth switch -u <account>`
-- Use `gh-as <TOKEN_NAME> <args>` to run a single command under an alternate token without changing the active account
-- Use `gh-token-check` to see expiry status of all registered tokens
-- For ROCm git operations use `rocm-git <args>` (wraps git with `GITHUB_TOKEN` set to the fine-grained PAT)
+A fourth, optional token, `GH_TOKEN_SBATES130272_ROCM`, is a fine-grained PAT scoped to the ROCm org.
+
+- `gh` uses `GITHUB_TOKEN` whenever it is set, so the active account is always `sbates130272` with the classic PAT — use it for all personal-repo work, including merges
+- `gh auth switch` has no effect while `GITHUB_TOKEN` is set; never use it to change accounts
+- To run one command as another account, set `GH_TOKEN`, which outranks `GITHUB_TOKEN`: `GH_TOKEN="$GH_TOKEN_STEBATES_AMDENG" gh <args>`. Use this for AMD-internal and ROCm repos the personal account cannot reach
+- `gh-token-check` (expiry of all registered tokens) is an interactive-shell function from `.bashrc`; it does not exist in the Bash tool, so ask the user to run it
+- Test for a token with `[ -n "${GITHUB_TOKEN:-}" ]`; never `printenv` or `echo` any part of one
