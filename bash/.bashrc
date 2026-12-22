@@ -143,6 +143,11 @@ if [ -f "$HOME/.config/conductor-env.sh" ]; then
   . "$HOME/.config/conductor-env.sh"
 fi
 
+# CoCo dashboard URL and API token (written by install.sh from encrypted secrets)
+if [ -f "$HOME/.config/coco-env.sh" ]; then
+  . "$HOME/.config/coco-env.sh"
+fi
+
 # GitHub token registry (expiry tracking + optional extra PATs)
 if [ -f "$HOME/.config/gh/tokens.env" ]; then
   . "$HOME/.config/gh/tokens.env"

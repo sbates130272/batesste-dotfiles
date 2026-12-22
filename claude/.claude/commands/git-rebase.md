@@ -3,7 +3,7 @@ Take a long series of commits on the current branch and reorganise them into 2â€
 1. Verify preconditions:
    - `git branch --show-current` â€” must not be the default branch (main/master); stop if it is.
    - `git status --short` â€” must be clean; stop if there are uncommitted changes.
-   - Identify the merge base: `git merge-base HEAD origin/main` (or the detected default branch).
+   - Determine the default remote branch using the same detection order as git-main, then identify the merge base: `git merge-base HEAD origin/<default>`.
 
 2. Enumerate the commits to reorganise:
    `git log --oneline <merge-base>..HEAD`
@@ -31,7 +31,7 @@ Take a long series of commits on the current branch and reorganise them into 2â€
 7. After the rebase completes, rewrite each group's commit message to a clean conventional-style subject + body:
    - Use `git commit --amend` on each commit as the rebase pauses, or supply messages via the sequence editor.
    - Each message must be signed off: include `Signed-off-by:` from `git config user.name` / `git config user.email`.
-   - Append `Co-Authored-By: Claude <noreply@anthropic.com>` to each message.
+   - Append the `Co-Authored-By:` trailer from this session's attribution guidance, which names the current model. Do not hardcode a model name; if the session gives none, leave the trailer out.
 
 8. Verify the end state is identical:
    `git diff <original-tip> HEAD`
@@ -39,6 +39,6 @@ Take a long series of commits on the current branch and reorganise them into 2â€
 
 9. Report the final log:
    `git log --oneline <merge-base>..HEAD`
-   Confirm the branch is a clean rebase on `origin/main` with the agreed number of commits.
+   Confirm the branch is a clean rebase on `origin/<default>` with the agreed number of commits.
 
 10. Do not push. Remind the user that force-push will be required (`git push --force-with-lease`) and to confirm before doing so, since this rewrites published history if the branch was already pushed.

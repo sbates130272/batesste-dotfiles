@@ -12,7 +12,7 @@ _ZSCALER_CA_CERT="${ZSCALER_CA_CERT:-/usr/local/share/ca-certificates/amd-corp-c
 _BUILDKIT_IMAGE="${BUILDKIT_IMAGE:-local/buildkit-amd:latest}"
 _ALPINE_IMAGE="${ALPINE_IMAGE:-local/alpine-amd:3.20}"
 _BUILDX_BUILDER_NAME="${BUILDX_BUILDER_NAME:-amd-moby-buildkit}"
-_BUILDX_NODES=("APCAN-MQ60818VV")
+_BUILDX_NODES=("APCAN-CG6421S1P")
 _STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
 _STATE_FILE="$_STATE_DIR/install-state"
 
@@ -275,7 +275,14 @@ stow_package() {
     if [[ -d "$DOTFILES_DIR/$pkg" ]]; then
         [[ "$_DO_FORCE" -eq 1 ]] && backup_conflicts "$pkg"
         log "Stowing $pkg"
-        stow --dir="$DOTFILES_DIR" --target="$HOME" --restow "$pkg"
+        # claude is unfolded: Windows-side tools (e.g. the Claude Code VS Code
+        # extension's skill installer) mkdir() through ~/.claude/skills over
+        # \\wsl.localhost\, which fails on a folded directory symlink because
+        # Node doesn't follow the WSL IO_REPARSE_TAG_LX_SYMLINK reparse point
+        # the way .NET/PowerShell does. Per-file symlinks sidestep that.
+        local -a stow_opts=(--dir="$DOTFILES_DIR" --target="$HOME" --restow)
+        [[ "$pkg" == "claude" ]] && stow_opts+=(--no-folding)
+        stow "${stow_opts[@]}" "$pkg"
         if [[ "$pkg" == "claude" ]]; then generate_claude_settings_base; fi
     else
         log "Skipping $pkg (directory not found)"
@@ -573,6 +580,44 @@ expand_templates() {
         # only via settings.local.json and VSCode claudeCode.environmentVariables.
         # Remove any leftover file from a prior install.
         rm -f "$HOME/.config/proxy-env.sh"
+
+        # CoCo dashboard publisher (ROCm/nixl). Exported under whichever name
+        # pair the secrets file uses; never both.
+        local coco_pfx=""
+        if [[ -n "${COCO_WEB_URL:-}" || -n "${COCO_WEB_TOKEN:-}" ]]; then
+            coco_pfx="COCO_WEB"
+        elif [[ -n "${NIXL_COCO_WEB_URL:-}" || -n "${NIXL_COCO_WEB_TOKEN:-}" ]]; then
+            coco_pfx="NIXL_COCO_WEB"
+        fi
+        if [[ -z "$coco_pfx" ]]; then
+            echo "[dotfiles] ERROR: secrets file has no COCO_WEB_URL/COCO_WEB_TOKEN (or NIXL_ variants)" >&2
+            exit 1
+        fi
+        local coco_url_var="${coco_pfx}_URL" coco_tok_var="${coco_pfx}_TOKEN"
+        local coco_url="${!coco_url_var:-}" coco_tok="${!coco_tok_var:-}"
+        if [[ -z "$coco_url" || -z "$coco_tok" ]]; then
+            echo "[dotfiles] ERROR: $coco_url_var and $coco_tok_var must both be set" >&2
+            exit 1
+        fi
+        if [[ ! "$coco_url" =~ ^https?://[^@/?#]+/?$ ]]; then
+            echo "[dotfiles] ERROR: $coco_url_var must be http(s)://host[:port] with no user@ part or path" >&2
+            exit 1
+        fi
+        if [[ "$coco_tok" == *[[:space:]]* ]]; then
+            echo "[dotfiles] ERROR: $coco_tok_var must be a single line with no whitespace" >&2
+            exit 1
+        fi
+        # The server's certificate is self-signed, so clients verify it against
+        # this copy. Its fingerprint and provenance are in the PEM's header.
+        install -m 644 "$DOTFILES_DIR/certs/coco-server.pem" "$HOME/.config/coco-server.pem"
+        log "Installed coco-server.pem"
+        # $HOME is written literally and expands when the file is sourced.
+        # shellcheck disable=SC2016
+        printf 'export %s=%q\nexport %s=%q\nexport %s="$HOME/.config/coco-server.pem"\n' \
+            "$coco_url_var" "$coco_url" "$coco_tok_var" "$coco_tok" "${coco_pfx}_CA_FILE" \
+            > "$HOME/.config/coco-env.sh"
+        chmod 600 "$HOME/.config/coco-env.sh"
+        log "Expanded coco-env.sh"
 
         generate_claude_settings
         generate_vscode_settings
@@ -1005,16 +1050,30 @@ install_amd_skills() {
         echo "WARNING: $skills_src not found — run: git submodule update --init" >&2
         return 0
     }
+    local pkg_skills="claude/.claude/skills"
     install -d "$HOME/.claude/skills"
     for _skill_dir in "$skills_src"/*/; do
         [[ -d "$_skill_dir" ]] || continue
         _skill_name="$(basename "$_skill_dir")"
-        # Copy the contents, not the directory: "cp -r src dest" nests src
-        # inside dest when dest already exists from an earlier install.
-        install -d "$HOME/.claude/skills/$_skill_name"
-        cp -r "${_skill_dir}." "$HOME/.claude/skills/$_skill_name/"
-        # Remove the nested copy an older version of this function left behind.
-        [[ -e "${_skill_dir}${_skill_name}" ]] || rm -rf "$HOME/.claude/skills/$_skill_name/$_skill_name"
+        if [[ -e "$DOTFILES_DIR/$pkg_skills/$_skill_name" ]]; then
+            # A skill the claude package tracks is stowed, and wins. Outside a
+            # git work tree there is no telling, so leave it alone too.
+            if ! git -C "$DOTFILES_DIR" rev-parse --is-inside-work-tree &>/dev/null \
+                || git -C "$DOTFILES_DIR" ls-files --error-unmatch -- "$pkg_skills/$_skill_name" &>/dev/null; then
+                log "Skipping AMD skill $_skill_name (the claude package ships its own)"
+                continue
+            fi
+            # Untracked: a copy this function wrote into the repo while
+            # ~/.claude/skills was a folded symlink. Left in place, stow would
+            # link it over the real files below and fail the next install.
+            rm -rf "${DOTFILES_DIR:?}/$pkg_skills/$_skill_name"
+            log "Removed stale copy $pkg_skills/$_skill_name"
+        fi
+        # Mirror, not merge: cp never deletes, so files dropped upstream would
+        # linger. This also clears stow links left dangling by the removal
+        # above, which cp refuses to write through.
+        rm -rf "${HOME:?}/.claude/skills/$_skill_name"
+        cp -r "${_skill_dir%/}" "$HOME/.claude/skills/$_skill_name"
         log "Installed AMD skill: $_skill_name"
     done
 }

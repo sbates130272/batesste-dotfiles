@@ -19,7 +19,7 @@ Generate a proposed PR title and description for the current branch.
 6. Synthesise a PR description covering:
    - What changed and why (1–3 bullet points, inferred from the commits and diff)
    - Any non-obvious context or caveats
-   Keep it concise — this is a personal dotfiles repo, not a team project.
+   Keep it concise. If the repo has a PR template under `.github/`, follow its structure.
 
 7. Write the description to `/tmp/<repo-name>-pr-description.txt` and show the copy-pasteable command to create the PR:
 
