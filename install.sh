@@ -574,6 +574,37 @@ expand_templates() {
         # Remove any leftover file from a prior install.
         rm -f "$HOME/.config/proxy-env.sh"
 
+        # CoCo dashboard publisher (ROCm/nixl). Exported under whichever name
+        # pair the secrets file uses; never both.
+        local coco_pfx=""
+        if [[ -n "${COCO_WEB_URL:-}" || -n "${COCO_WEB_TOKEN:-}" ]]; then
+            coco_pfx="COCO_WEB"
+        elif [[ -n "${NIXL_COCO_WEB_URL:-}" || -n "${NIXL_COCO_WEB_TOKEN:-}" ]]; then
+            coco_pfx="NIXL_COCO_WEB"
+        fi
+        if [[ -z "$coco_pfx" ]]; then
+            echo "[dotfiles] ERROR: secrets file has no COCO_WEB_URL/COCO_WEB_TOKEN (or NIXL_ variants)" >&2
+            exit 1
+        fi
+        local coco_url_var="${coco_pfx}_URL" coco_tok_var="${coco_pfx}_TOKEN"
+        local coco_url="${!coco_url_var:-}" coco_tok="${!coco_tok_var:-}"
+        if [[ -z "$coco_url" || -z "$coco_tok" ]]; then
+            echo "[dotfiles] ERROR: $coco_url_var and $coco_tok_var must both be set" >&2
+            exit 1
+        fi
+        if [[ ! "$coco_url" =~ ^https?://[^@/?#]+/?$ ]]; then
+            echo "[dotfiles] ERROR: $coco_url_var must be http(s)://host[:port] with no user@ part or path" >&2
+            exit 1
+        fi
+        if [[ "$coco_tok" == *[[:space:]]* ]]; then
+            echo "[dotfiles] ERROR: $coco_tok_var must be a single line with no whitespace" >&2
+            exit 1
+        fi
+        printf 'export %s=%q\nexport %s=%q\n' \
+            "$coco_url_var" "$coco_url" "$coco_tok_var" "$coco_tok" > "$HOME/.config/coco-env.sh"
+        chmod 600 "$HOME/.config/coco-env.sh"
+        log "Expanded coco-env.sh"
+
         generate_claude_settings
         generate_vscode_settings
 
