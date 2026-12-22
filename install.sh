@@ -607,8 +607,15 @@ expand_templates() {
             echo "[dotfiles] ERROR: $coco_tok_var must be a single line with no whitespace" >&2
             exit 1
         fi
-        printf 'export %s=%q\nexport %s=%q\n' \
-            "$coco_url_var" "$coco_url" "$coco_tok_var" "$coco_tok" > "$HOME/.config/coco-env.sh"
+        # The server's certificate is self-signed, so clients verify it against
+        # this copy. Its fingerprint and provenance are in the PEM's header.
+        install -m 644 "$DOTFILES_DIR/certs/coco-server.pem" "$HOME/.config/coco-server.pem"
+        log "Installed coco-server.pem"
+        # $HOME is written literally and expands when the file is sourced.
+        # shellcheck disable=SC2016
+        printf 'export %s=%q\nexport %s=%q\nexport %s="$HOME/.config/coco-server.pem"\n' \
+            "$coco_url_var" "$coco_url" "$coco_tok_var" "$coco_tok" "${coco_pfx}_CA_FILE" \
+            > "$HOME/.config/coco-env.sh"
         chmod 600 "$HOME/.config/coco-env.sh"
         log "Expanded coco-env.sh"
 
