@@ -1043,16 +1043,30 @@ install_amd_skills() {
         echo "WARNING: $skills_src not found — run: git submodule update --init" >&2
         return 0
     }
+    local pkg_skills="claude/.claude/skills"
     install -d "$HOME/.claude/skills"
     for _skill_dir in "$skills_src"/*/; do
         [[ -d "$_skill_dir" ]] || continue
         _skill_name="$(basename "$_skill_dir")"
-        # Copy the contents, not the directory: "cp -r src dest" nests src
-        # inside dest when dest already exists from an earlier install.
-        install -d "$HOME/.claude/skills/$_skill_name"
-        cp -r "${_skill_dir}." "$HOME/.claude/skills/$_skill_name/"
-        # Remove the nested copy an older version of this function left behind.
-        [[ -e "${_skill_dir}${_skill_name}" ]] || rm -rf "$HOME/.claude/skills/$_skill_name/$_skill_name"
+        if [[ -e "$DOTFILES_DIR/$pkg_skills/$_skill_name" ]]; then
+            # A skill the claude package tracks is stowed, and wins. Outside a
+            # git work tree there is no telling, so leave it alone too.
+            if ! git -C "$DOTFILES_DIR" rev-parse --is-inside-work-tree &>/dev/null \
+                || git -C "$DOTFILES_DIR" ls-files --error-unmatch -- "$pkg_skills/$_skill_name" &>/dev/null; then
+                log "Skipping AMD skill $_skill_name (the claude package ships its own)"
+                continue
+            fi
+            # Untracked: a copy this function wrote into the repo while
+            # ~/.claude/skills was a folded symlink. Left in place, stow would
+            # link it over the real files below and fail the next install.
+            rm -rf "${DOTFILES_DIR:?}/$pkg_skills/$_skill_name"
+            log "Removed stale copy $pkg_skills/$_skill_name"
+        fi
+        # Mirror, not merge: cp never deletes, so files dropped upstream would
+        # linger. This also clears stow links left dangling by the removal
+        # above, which cp refuses to write through.
+        rm -rf "${HOME:?}/.claude/skills/$_skill_name"
+        cp -r "${_skill_dir%/}" "$HOME/.claude/skills/$_skill_name"
         log "Installed AMD skill: $_skill_name"
     done
 }
