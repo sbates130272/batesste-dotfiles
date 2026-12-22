@@ -10,7 +10,7 @@
 # settings.json by install.sh's generate_vscode_settings().
 #
 # These live here rather than in ~/.claude/settings.json because third-party
-# installers (.pixel-agents) rewrite settings.json from scratch, replacing the
+# installers may rewrite settings.json from scratch, replacing the
 # stow symlink and dropping its env block. Keeping the gateway config in the
 # environment means a clobbered settings.json costs hooks, not connectivity.
 #

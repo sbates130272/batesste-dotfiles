@@ -43,47 +43,13 @@
     ]
   },
   "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/stebates/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/stebates/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "node \"/home/stebates/.claude/hooks/claude-notifier-on-stop.js\"",
+            "command": "node \"$HOME/.claude/hooks/claude-notifier-on-stop.js\"",
             "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/stebates/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
           }
         ]
       }
@@ -93,30 +59,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"/home/stebates/.claude/hooks/claude-notifier-on-permission.js\"",
+            "command": "node \"$HOME/.claude/hooks/claude-notifier-on-permission.js\"",
             "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/stebates/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "Notification": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/stebates/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
           }
         ]
       }
@@ -126,18 +70,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"/home/stebates/.claude/hooks/claude-notifier-on-prompt.js\"",
+            "command": "node \"$HOME/.claude/hooks/claude-notifier-on-prompt.js\"",
             "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/stebates/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
           }
         ]
       }
@@ -148,54 +82,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"/home/stebates/.claude/hooks/claude-notifier-on-question.js\"",
+            "command": "node \"$HOME/.claude/hooks/claude-notifier-on-question.js\"",
             "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/stebates/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/stebates/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PostToolUseFailure": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/stebates/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "SubagentStart": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/stebates/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
           }
         ]
       }
@@ -205,54 +93,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"/home/stebates/.claude/hooks/claude-notifier-on-subagent-stop.js\"",
+            "command": "node \"$HOME/.claude/hooks/claude-notifier-on-subagent-stop.js\"",
             "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/stebates/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "TeammateIdle": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/stebates/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "TaskCreated": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/stebates/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "TaskCompleted": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"/home/stebates/.pixel-agents/hooks/claude-hook.js\"",
-            "timeout": 5
           }
         ]
       }
