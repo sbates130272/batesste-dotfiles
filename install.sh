@@ -275,7 +275,14 @@ stow_package() {
     if [[ -d "$DOTFILES_DIR/$pkg" ]]; then
         [[ "$_DO_FORCE" -eq 1 ]] && backup_conflicts "$pkg"
         log "Stowing $pkg"
-        stow --dir="$DOTFILES_DIR" --target="$HOME" --restow "$pkg"
+        # claude is unfolded: Windows-side tools (e.g. the Claude Code VS Code
+        # extension's skill installer) mkdir() through ~/.claude/skills over
+        # \\wsl.localhost\, which fails on a folded directory symlink because
+        # Node doesn't follow the WSL IO_REPARSE_TAG_LX_SYMLINK reparse point
+        # the way .NET/PowerShell does. Per-file symlinks sidestep that.
+        local -a stow_opts=(--dir="$DOTFILES_DIR" --target="$HOME" --restow)
+        [[ "$pkg" == "claude" ]] && stow_opts+=(--no-folding)
+        stow "${stow_opts[@]}" "$pkg"
         if [[ "$pkg" == "claude" ]]; then generate_claude_settings_base; fi
     else
         log "Skipping $pkg (directory not found)"
