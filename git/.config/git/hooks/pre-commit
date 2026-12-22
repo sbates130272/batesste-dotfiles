@@ -48,6 +48,9 @@ declare -a SECRET_SCAN_ALLOWLIST=(
     # Generated PEP 503 package indexes: every link carries a "#sha256=<64 hex>"
     # fragment that satisfies the high-entropy pattern. The hashes are the point.
     "data/wheels/"
+    # Installed agent skills: .federated.json carries a SHA-256 content_hash
+    # for provenance; docs contain long identifiers and example paths.
+    "claude/.claude/skills/"
 )
 
 for file in "${staged[@]}"; do
