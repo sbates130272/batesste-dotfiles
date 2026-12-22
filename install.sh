@@ -12,7 +12,7 @@ _ZSCALER_CA_CERT="${ZSCALER_CA_CERT:-/usr/local/share/ca-certificates/amd-corp-c
 _BUILDKIT_IMAGE="${BUILDKIT_IMAGE:-local/buildkit-amd:latest}"
 _ALPINE_IMAGE="${ALPINE_IMAGE:-local/alpine-amd:3.20}"
 _BUILDX_BUILDER_NAME="${BUILDX_BUILDER_NAME:-amd-moby-buildkit}"
-_BUILDX_NODES=("APCAN-MQ60818VV")
+_BUILDX_NODES=("APCAN-CG6421S1P")
 _STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
 _STATE_FILE="$_STATE_DIR/install-state"
 
