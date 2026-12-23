@@ -152,11 +152,26 @@ for file in "${staged[@]}"; do
         # Discard filesystem paths. The high-entropy character class includes
         # alphanumerics and slash, so deep directory paths satisfy it even though
         # they carry no entropy. Anchored on real filesystem roots so base64
-        # blobs (which don't start with /etc/) are still caught.
+        # blobs (which don't start with /etc/) are still caught. "~/" is the
+        # home-relative form CI configs and dotfiles use; a base64 blob does
+        # not begin with it either.
         path_ctx="$(printf '%s\n' "$scan_lines" \
-            | grep -oP '(?<![A-Za-z0-9])/(?:etc|usr|var|home|opt|srv|tmp|build|output|src|app|workspace)/(?:[A-Za-z0-9._+-]+/)*[A-Za-z0-9._+-]+' \
+            | grep -oP '(?<![A-Za-z0-9])(?:~|/(?:etc|usr|var|home|opt|srv|tmp|build|output|src|app|workspace))/(?:[A-Za-z0-9._+-]+/)*[A-Za-z0-9._+-]+' \
             | grep -oP "$regex" | sort -u || true)"
         [[ -n "$path_ctx" ]] && matches="$(printf '%s\n' "$matches" | grep -vFxf <(printf '%s\n' "$path_ctx") || true)"
+        [[ -z "$matches" ]] && continue
+
+        # Discard compiler-diagnostic paths. Docs and build scripts quote errors
+        # verbatim, and a deep relative include path trips the high-entropy
+        # pattern the same way an absolute one does (torch/include/torch/csrc/
+        # api/include/torch/all is 45 characters of ordinary directory). The
+        # filter above cannot catch it because it is relative, so anchor on the
+        # diagnostic shape: a path ending in a short file extension followed by
+        # :line[:col]. A base64 blob has no extension and no line number.
+        diag_ctx="$(printf '%s\n' "$scan_lines" \
+            | grep -oP '(?<![A-Za-z0-9])[A-Za-z0-9._+-]+(?:/[A-Za-z0-9._+-]+)*\.[A-Za-z]{1,4}:[0-9]+(?::[0-9]+)?' \
+            | grep -oP "$regex" | sort -u || true)"
+        [[ -n "$diag_ctx" ]] && matches="$(printf '%s\n' "$matches" | grep -vFxf <(printf '%s\n' "$diag_ctx") || true)"
         [[ -z "$matches" ]] && continue
 
         # Discard URLs. The path rule above anchors on filesystem roots, so a

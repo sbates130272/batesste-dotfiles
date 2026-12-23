@@ -56,3 +56,11 @@ claude/.claude/hooks/claude-signal
 # from templates/claude-settings-local.json. Holds the APIM subscription key,
 # so it must never be committed, and .stow-local-ignore keeps stow off it.
 claude/.claude/settings.local.json
+
+# Written by `git lfs install` into core.hooksPath, which resolves into this
+# repo because ~/.config/git is a stow-folded link.  Generated per host, and
+# the hooks exit 2 on a host without git-lfs, so they must not be committed.
+git/.config/git/hooks/post-checkout
+git/.config/git/hooks/post-commit
+git/.config/git/hooks/post-merge
+git/.config/git/hooks/pre-push
